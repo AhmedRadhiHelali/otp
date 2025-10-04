@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database for Development
+  db:
+    image: postgres:15-alpine
+    container_name: otp_db_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: otp_microservice_dev
+      POSTGRES_USER: otp_user
+      POSTGRES_PASSWORD: otp_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otp_user -d otp_microservice_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - otp_dev_network
+
+  # Redis for Development
+  redis:
+    image: redis:7-alpine
+    container_name: otp_redis_dev
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_dev_data:/data
+    networks:
+      - otp_dev_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_dev_data:
+    driver: local
+  redis_dev_data:
+    driver: local
+
+networks:
+  otp_dev_network:
+    driver: bridge
+
